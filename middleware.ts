@@ -6,19 +6,14 @@ export function middleware(req: NextRequest) {
 
     if (pathname === "/admin/login") {
         if (token) {
-        return NextResponse.redirect(
-            new URL("/admin", req.url)
-        );
+            return NextResponse.redirect(new URL("/admin", req.url));
         }
-
         return NextResponse.next();
     }
 
-    if (pathname.startsWith("/admin")) {
+    if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
         if (!token) {
-        return NextResponse.redirect(
-            new URL("/admin/login", req.url)
-        );
+            return NextResponse.redirect(new URL("/admin/login", req.url));
         }
     }
 
@@ -26,5 +21,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/admin/:path*"],
+    matcher: ["/admin/:path*", "/admin"],
 };

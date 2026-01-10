@@ -30,7 +30,16 @@ export default function LoginPage() {
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             const token = await userCredential.user.getIdToken();
-            Cookies.set("firebaseToken", token, { expires: 1 });
+
+            Cookies.set("firebaseToken", token, { 
+                expires: 1,
+                sameSite: 'strict',
+                secure: process.env.NODE_ENV === 'production',
+                path: '/'
+            });
+            
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
             router.replace("/admin");
         } catch {
             setError("Неправильний email або пароль");

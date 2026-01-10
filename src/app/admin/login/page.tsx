@@ -13,10 +13,15 @@ export default function LoginPage() {
     const [error, setError] = useState("");
 
     useEffect(() => {
+        const token = Cookies.get("firebaseToken");
+        if (token && !auth.currentUser) {
+            Cookies.remove("firebaseToken", { path: "/" });
+        }
+
         const unsubscribe = auth.onAuthStateChanged(async (user) => {
             if (user) {
                 const token = await user.getIdToken();
-                Cookies.set("firebaseToken", token, { expires: 1 });
+                Cookies.set("firebaseToken", token, { expires: 1, path: "/" });
                 router.replace("/admin");
             }
         });
@@ -30,7 +35,7 @@ export default function LoginPage() {
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             const token = await userCredential.user.getIdToken();
-            Cookies.set("firebaseToken", token, { expires: 1 });
+            Cookies.set("firebaseToken", token, { expires: 1, path: "/" });
             router.replace("/admin");
         } catch {
             setError("Неправильний email або пароль");

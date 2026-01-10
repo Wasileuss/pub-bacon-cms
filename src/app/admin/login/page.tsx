@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/firebase/firebaseConfig";
 import { useRouter } from "next/navigation";
-import Cookies from "js-cookie";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -12,58 +11,69 @@ export default function LoginPage() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged(async (user) => {
-            if (user) {
-                const token = await user.getIdToken();
-                Cookies.set("firebaseToken", token, { expires: 1 });
-                router.replace("/admin");
-            }
-        });
-        return () => unsubscribe();
-    }, [router]);
-
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
 
         try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            const token = await userCredential.user.getIdToken();
-            Cookies.set("firebaseToken", token, { expires: 1 });
-            router.replace("/admin");
+        const userCredential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        const token = await userCredential.user.getIdToken();
+
+        await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token }),
+        });
+
+        router.replace("/admin");
         } catch {
-            setError("Неправильний email або пароль");
+        setError("Неправильний email або пароль");
         }
     };
 
     return (
         <div className="flex items-center justify-center h-screen bg-gray-100">
-            <div className="p-6 bg-white rounded shadow-md w-80">
-                <h2 className="text-xl font-semibold mb-4">Вхід в адмін-панель</h2>
-                {error && <p className="text-red-500 text-sm">{error}</p>}
-                <form onSubmit={handleLogin} className="space-y-4">
-                    <input
-                        type="email"
-                        placeholder="Email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full p-2 border rounded"
-                        required
-                    />
-                    <input
-                        type="password"
-                        placeholder="Пароль"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full p-2 border rounded"
-                        required
-                    />
-                    <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded">
-                        Увійти
-                    </button>
-                </form>
-            </div>
+        <div className="p-6 bg-white rounded shadow-md w-80">
+            <h2 className="text-xl font-semibold mb-4">
+            Вхід в адмін-панель
+            </h2>
+
+            {error && (
+            <p className="text-red-500 text-sm mb-2">{error}</p>
+            )}
+
+            <form onSubmit={handleLogin} className="space-y-4">
+            <input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full p-2 border rounded"
+                required
+            />
+
+            <input
+                type="password"
+                placeholder="Пароль"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full p-2 border rounded"
+                required
+            />
+
+            <button
+                type="submit"
+                className="w-full bg-blue-600 text-white py-2 rounded"
+            >
+                Увійти
+            </button>
+            </form>
+        </div>
         </div>
     );
 }

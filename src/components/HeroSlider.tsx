@@ -20,30 +20,24 @@ export default function HeroSlider({ heroItems }: HeroSliderProps) {
                 pagination: false
             }}
         >
-            {heroItems.map((slide) => (
+            {heroItems.map((slide, index) => (
                 <SplideSlide key={slide.id} className="relative overflow-hidden h-auto">
                     {slide.imgUrl && (
                         <Image
-                            src={slide.imgUrl}
-                            alt={slide.title || "Головне зображення сайту"}
-                            width={400}
-                            height={300}
-                            style={{
-                                position: "relative",
-                                width: "100%",
-                                maxHeight: "100vh",
-                                minHeight: "100vh",
-                                objectFit: "cover",
-                                objectPosition: "center"
-                            }}
-                            priority={true}
-                            loading={'eager'}
-                            placeholder="blur"
-                            blurDataURL="data:image/png;base64,..."
+                        src={slide.imgUrl}
+                        alt={slide.title || "Main Site Image"}
+                        width={1920}
+                        height={1080}
+                        priority={index === 0}
+                        fetchPriority={index === 0 ? "high" : "auto"}
+                        loading={index === 0 ? "eager" : "lazy"}
+                        placeholder="blur"
+                        blurDataURL="data:image/png;base64,..."
+                        className="w-full h-screen object-cover"
                         />
                     )}
                 </SplideSlide>
             ))}
         </Slider>
     );
-};
+}

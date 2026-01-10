@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/firebase/firebaseConfig";
 import { useRouter } from "next/navigation";
@@ -12,17 +12,6 @@ export default function LoginPage() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged(async (user) => {
-            if (user) {
-                const token = await user.getIdToken();
-                Cookies.set("firebaseToken", token, { expires: 1 });
-                router.replace("/admin");
-            }
-        });
-        return () => unsubscribe();
-    }, [router]);
-
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
@@ -30,17 +19,19 @@ export default function LoginPage() {
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             const token = await userCredential.user.getIdToken();
-
+            
             Cookies.set("firebaseToken", token, { 
                 expires: 1,
+                path: '/',
                 sameSite: 'strict',
-                secure: process.env.NODE_ENV === 'production',
-                path: '/'
+                secure: true
             });
             
-            await new Promise(resolve => setTimeout(resolve, 100));
+            setTimeout(() => {
+                router.push("/admin");
+                router.refresh();
+            }, 200);
             
-            router.replace("/admin");
         } catch {
             setError("Неправильний email або пароль");
         }

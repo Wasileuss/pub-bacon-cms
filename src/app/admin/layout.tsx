@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/firebase/firebaseConfig";
+import Cookies from "js-cookie";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
@@ -23,8 +24,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     const handleLogout = async () => {
         await signOut(auth);
+        Cookies.remove("firebaseToken", { path: "/" });
         setUser(null);
-        router.push("/admin/login")
+        router.push("/admin/login");
     };
 
     return (
@@ -46,4 +48,3 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </>
     );
 }
-

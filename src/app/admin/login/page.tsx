@@ -51,6 +51,7 @@ export default function LoginPage() {
             <input
                 type="email"
                 placeholder="Email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full p-2 border rounded"
@@ -60,6 +61,7 @@ export default function LoginPage() {
             <input
                 type="password"
                 placeholder="Пароль"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full p-2 border rounded"

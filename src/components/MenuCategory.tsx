@@ -29,7 +29,7 @@ function MenuCategory({ categoryName, items }: { categoryName: string; items: It
                                 <p>{item.desc}</p>
                             </div>
                         </div>
-                        <div className="flex flex-col items-end min-w-28">
+                        <div className="flex flex-col items-end min-w-[170px]">
                             {item.price && <p className="text-2xl font-semibold">{item.price} грн</p>}
                             <p className="text-xl">{item.weight}</p>
                         </div>

@@ -23,6 +23,10 @@ body {
   background: var(--background);
 }
 
+.splide {
+  @apply w-full;
+}
+
 .splide__pagination.splide__pagination--ltr {
   @apply -bottom-7 flex justify-center gap-2.5;
 }
